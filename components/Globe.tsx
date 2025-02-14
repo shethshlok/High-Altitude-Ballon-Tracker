@@ -1,15 +1,19 @@
 "use client"
 
-import { useState, useRef } from "react"
+import { useState, useRef, ReactNode } from "react"
 import { Canvas, useLoader, useFrame } from "@react-three/fiber"
 import { OrbitControls, Stars } from "@react-three/drei"
-import { TextureLoader } from "three"
+import { TextureLoader, Mesh } from "three"
 import { Balloon } from "./Balloon"
 import { useBalloonData } from "@/hooks/useBalloonData"
 import { BalloonInfo } from "./BalloonInfo"
 
-const Earth = ({ children }) => {
-  const earthRef = useRef()
+interface EarthProps {
+  children: ReactNode
+}
+
+const Earth = ({ children }: EarthProps) => {
+  const earthRef = useRef<Mesh>(null)
   const texture = useLoader(
     TextureLoader,
     "https://raw.githubusercontent.com/mrdoob/three.js/master/examples/textures/planets/earth_day_4096.jpg",
@@ -31,11 +35,11 @@ const Earth = ({ children }) => {
 }
 
 export default function Globe() {
-  const { balloons } = useBalloonData()
-  const [selectedBalloon, setSelectedBalloon] = useState(null)
+  const { balloons, isLoadingElevation } = useBalloonData()
+  const [selectedBalloon, setSelectedBalloon] = useState<typeof balloons[0] | null>(null)
 
   return (
-    <div className="w-full h-full">
+    <div className="w-full h-full relative">
       <Canvas camera={{ position: [0, 0, 2.5] }}>
         <ambientLight intensity={1.2} />
         <directionalLight position={[5, 5, 5]} intensity={1.5} />
@@ -47,12 +51,18 @@ export default function Globe() {
               key={index}
               position={balloon.position}
               altitude={balloon.altitude}
+              elevation={balloon.elevation}
               onClick={() => setSelectedBalloon(balloon)}
             />
           ))}
         </Earth>
         <OrbitControls enablePan={false} enableZoom={true} maxDistance={10} minDistance={1.5} />
       </Canvas>
+      {isLoadingElevation && (
+        <div className="absolute top-4 right-4 bg-black/50 text-white px-4 py-2 rounded-md">
+          Loading elevation data...
+        </div>
+      )}
       {selectedBalloon && <BalloonInfo balloon={selectedBalloon} onClose={() => setSelectedBalloon(null)} />}
     </div>
   )
