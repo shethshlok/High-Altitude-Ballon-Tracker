@@ -46,7 +46,7 @@ export async function GET() {
 
     const text = await response.text();
     // Replace 'NaN' with '0' before parsing JSON
-    const cleanedText = text.replace(/NaN/g, '0');
+    const cleanedText = text.replace(/NaN/g, '-99');
     const rawData = JSON.parse(cleanedText);
     
     // Sanitize the data

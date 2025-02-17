@@ -130,7 +130,7 @@ export function useBalloonData() {
         
         // Transform the data to match our expected format
         const transformedData: Balloon[] = data.map(([lon, lat, alt]) => {
-          const isValid = isValidCoordinate(lon) && isValidCoordinate(lat) && isValidCoordinate(alt);
+          const isValid = isValidCoordinate(lon) && isValidCoordinate(lat) && isValidCoordinate(alt) && alt !== -99;
           return {
             position: convertToCartesian(lon, lat),
             altitude: isValid ? alt : 0,
