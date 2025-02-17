@@ -11,11 +11,11 @@ interface BalloonInfoProps {
 
 export function BalloonInfo({ balloon, onClose }: BalloonInfoProps) {
   // Handle undefined elevation gracefully
-  const formattedElevation = typeof balloon.elevation == 'number' 
+  const formattedElevation = typeof balloon.elevation === 'number' 
     ? balloon.elevation.toFixed(2)
     : 'Loading...'
 
-  const heightAboveGround = typeof balloon.elevation == 'number'
+  const heightAboveGround = typeof balloon.elevation === 'number'
     ? (balloon.altitude - balloon.elevation).toFixed(2)
     : 'Calculating...'
 
@@ -24,9 +24,9 @@ export function BalloonInfo({ balloon, onClose }: BalloonInfoProps) {
       <h2 className="text-xl font-bold mb-2">Balloon Info</h2>
       <p>Latitude: {balloon.position[0].toFixed(2)}</p>
       <p>Longitude: {balloon.position[1].toFixed(2)}</p>
-      <p>Altitude: {balloon.altitude.toFixed(2)} m</p>
-      <p>Ground Elevation: {formattedElevation} m</p>
-      <p>Height Above Ground: {heightAboveGround} m</p>
+      <p>Altitude: {balloon.altitude.toFixed(2)} Km</p>
+      <p>Ground Elevation: {formattedElevation} Km</p>
+      <p>Height Above Ground: {heightAboveGround} Km</p>
       <Button onClick={onClose} className="mt-2 bg-white/20 hover:bg-white/30">
         Close
       </Button>
