@@ -8,6 +8,26 @@ let cache: {
 
 const CACHE_DURATION = 60 * 60 * 1000; // 1 hour in milliseconds
 
+// Helper function to sanitize the balloon data
+function sanitizeBalloonData(data: any[]): [number, number, number][] {
+  if (!Array.isArray(data)) return [];
+  
+  return data.map(item => {
+    // Check if item is an array with 3 elements
+    if (!Array.isArray(item) || item.length !== 3) {
+      return [0, 0, 0];
+    }
+    
+    // Convert each coordinate to number and handle NaN
+    const [lon, lat, alt] = item.map(coord => {
+      const num = Number(coord);
+      return isNaN(num) ? 0 : num;
+    });
+    
+    return [lon, lat, alt];
+  });
+}
+
 export async function GET() {
   try {
     // Check if we have valid cached data
@@ -24,16 +44,23 @@ export async function GET() {
       throw new Error('Failed to fetch balloon data');
     }
 
-    const data = await response.json();
+    const text = await response.text();
+    // Replace 'NaN' with '0' before parsing JSON
+    const cleanedText = text.replace(/NaN/g, '0');
+    const rawData = JSON.parse(cleanedText);
+    
+    // Sanitize the data
+    const sanitizedData = sanitizeBalloonData(rawData);
     
     // Update cache
     cache = {
-      data,
+      data: sanitizedData,
       timestamp: Date.now()
     };
 
-    return NextResponse.json(data);
+    return NextResponse.json(sanitizedData);
   } catch (error) {
+    console.error('Balloon API error:', error);
     return NextResponse.json(
       { error: 'Failed to fetch balloon data' },
       { status: 500 }
