@@ -25,19 +25,15 @@ export function Balloon({ position, altitude, elevation, onClick, isSelected }: 
     meshRef.current.rotation.y += 0.01
   })
 
-  // Prevent division by zero
-  const heightRatio = elevation 
-    ? (altitude - elevation) / (10000 + 1e-5) 
-    : altitude / (10000 + 1e-5)
+  // Calculate the difference between altitude and elevation
+  const heightDifference = elevation !== undefined ? altitude - elevation : altitude;
 
-  // Clamp values for color calculation
-  const clampedRatio = Math.max(0, Math.min(1, heightRatio))
   let color: THREE.Color;
   
-  if (clampedRatio < 0.0005) {
+  if (heightDifference < 7) {
     // Too Low: use red
     color = new THREE.Color(1, 0, 0);
-  } else if (clampedRatio > 0.0020) {
+  } else if (heightDifference > 17) {
     // Too High: use orange
     color = new THREE.Color(1, 0.5, 0);
   } else {
