@@ -53,6 +53,7 @@ export default function Globe() {
               altitude={balloon.altitude}
               elevation={balloon.elevation}
               onClick={() => setSelectedBalloon(balloon)}
+              isSelected={selectedBalloon === balloon}
             />
           ))}
         </Earth>

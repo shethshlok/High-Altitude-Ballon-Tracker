@@ -17,7 +17,7 @@ export default function Home() {
       <div className="absolute top-0 left-0 w-full h-full pointer-events-none">
         <Stats className="absolute top-4 left-4" />
         <InfoPanel className="absolute top-4 right-4" />
-        <Navigation className="absolute bottom-4 left-1/2 transform -translate-x-1/2" />
+        <Navigation className="absolute bottom-4 left-1/2 transform -translate-x-1/2 pointer-events-auto" />
       </div>
     </main>
   )

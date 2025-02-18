@@ -1,19 +1,24 @@
 "use client"
 
-import { useRef } from "react"
-import { useFrame } from "@react-three/fiber"
+import { useState, useRef } from "react"
+import { useFrame, useThree } from "@react-three/fiber"
 import * as THREE from "three"
 import { Mesh } from "three"
+import { Html } from "@react-three/drei"
+import { ThreeEvent } from "@react-three/fiber"
 
 interface BalloonProps {
   position: [number, number, number]
   altitude: number
   elevation?: number
   onClick: () => void
+  isSelected?: boolean
 }
 
-export function Balloon({ position, altitude, elevation, onClick }: BalloonProps) {
+export function Balloon({ position, altitude, elevation, onClick, isSelected }: BalloonProps) {
   const meshRef = useRef<Mesh>(null)
+  const [hovered, setHovered] = useState(false)
+  const { camera } = useThree()
 
   useFrame(() => {
     if (!meshRef.current) return
@@ -40,10 +45,52 @@ export function Balloon({ position, altitude, elevation, onClick }: BalloonProps
     color = new THREE.Color(0, 1, 0);
   }
 
+  const handleClick = (event: ThreeEvent<MouseEvent>) => {
+    event.stopPropagation();
+    
+    // Get balloon position and camera position
+    const balloonPos = new THREE.Vector3(...position);
+    const cameraPos = camera.position.clone();
+    
+    // Get direction from camera to balloon
+    const directionToCamera = balloonPos.clone().sub(cameraPos).normalize();
+    
+    // Calculate the angle between the balloon's position vector (from globe center) 
+    // and the direction to camera
+    const balloonNormal = balloonPos.clone().normalize();
+    const angle = balloonNormal.angleTo(directionToCamera);
+    
+    // If angle is less than 90 degrees (PI/2), the balloon is on the visible side
+    if (angle < Math.PI / 2) {
+      onClick();
+    }
+  }
+
   return (
-    <mesh position={position} ref={meshRef} onClick={onClick} scale={0.02}>
-      <sphereGeometry args={[1, 32, 32]} />
-      <meshStandardMaterial color={color} />
-    </mesh>
+    <group position={position}>
+      <mesh
+        ref={meshRef}
+        onClick={handleClick}
+        onPointerOver={() => setHovered(true)}
+        onPointerOut={() => setHovered(false)}
+        scale={hovered ? 0.03 : 0.02}
+      >
+        <sphereGeometry args={[1, 32, 32]} />
+        <meshStandardMaterial color={color} />
+      </mesh>
+      {isSelected && (
+        <>
+          <Html>
+            <div className="bg-white/10 backdrop-blur-sm px-2 py-1 rounded text-white text-xs whitespace-nowrap">
+              {altitude.toFixed(1)} km
+            </div>
+          </Html>
+          <mesh position={[0, 0, 0]} scale={0.04}>
+            <ringGeometry args={[1, 1.2, 32]} />
+            <meshBasicMaterial color="white" transparent opacity={0.8} />
+          </mesh>
+        </>
+      )}
+    </group>
   )
 }

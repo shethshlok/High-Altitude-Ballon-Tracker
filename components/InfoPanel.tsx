@@ -1,4 +1,24 @@
+"use client"
+
+import { create } from "zustand"
+
+interface InfoPanelStore {
+  isVisible: boolean
+  toggle: () => void
+  hide: () => void
+}
+
+export const useInfoPanel = create<InfoPanelStore>((set) => ({
+  isVisible: true,
+  toggle: () => set((state) => ({ isVisible: !state.isVisible })),
+  hide: () => set({ isVisible: false })
+}))
+
 export default function InfoPanel({ className }: { className?: string }) {
+  const isVisible = useInfoPanel((state) => state.isVisible)
+
+  if (!isVisible) return null
+
   return (
     <div className={`${className} p-6 rounded-lg backdrop-blur-md bg-white/10 text-white max-w-sm`}>
       <h2 className="text-2xl font-bold mb-4">High-Altitude Balloon Tracker</h2>

@@ -2,13 +2,6 @@
 
 import { useState, useEffect } from "react"
 
-// interface BalloonData {
-//   longitude: number
-//   latitude: number
-//   altitude: number
-//   elevation?: number
-// }
-
 interface Balloon {
   position: [number, number, number]
   altitude: number
@@ -148,9 +141,10 @@ export function useBalloonData() {
     fetchBalloonData()
   }, [])
 
-  useEffect(() => {
-    console.log("Updated balloon data:", balloons);
-  }, [balloons]);
+  // debugging
+  // useEffect(() => {
+  //   console.log("Updated balloon data:", balloons);
+  // }, [balloons]);
 
   return {
     balloons,
