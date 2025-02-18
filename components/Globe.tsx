@@ -7,6 +7,7 @@ import { TextureLoader, Mesh } from "three"
 import { Balloon } from "./Balloon"
 import { useBalloonData } from "@/hooks/useBalloonData"
 import { BalloonInfo } from "./BalloonInfo"
+import { useCoolifyState } from "@/hooks/useCoolifyState"
 
 interface EarthProps {
   children: ReactNode
@@ -37,6 +38,7 @@ const Earth = ({ children }: EarthProps) => {
 export default function Globe() {
   const { balloons, isLoadingElevation } = useBalloonData()
   const [selectedBalloon, setSelectedBalloon] = useState<typeof balloons[0] | null>(null)
+  const { enabled: coolifyEnabled } = useCoolifyState()
 
   return (
     <div className="w-full h-full relative">
@@ -54,6 +56,7 @@ export default function Globe() {
               elevation={balloon.elevation}
               onClick={() => setSelectedBalloon(balloon)}
               isSelected={selectedBalloon === balloon}
+              coolifyEnabled={coolifyEnabled}
             />
           ))}
         </Earth>

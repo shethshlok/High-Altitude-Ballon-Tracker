@@ -13,9 +13,10 @@ interface BalloonProps {
   elevation?: number
   onClick: () => void
   isSelected?: boolean
+  coolifyEnabled?: boolean
 }
 
-export function Balloon({ position, altitude, elevation, onClick, isSelected }: BalloonProps) {
+export function Balloon({ position, altitude, elevation, onClick, isSelected, coolifyEnabled = false }: BalloonProps) {
   const meshRef = useRef<Mesh>(null)
   const [hovered, setHovered] = useState(false)
   const { camera } = useThree()
@@ -27,6 +28,12 @@ export function Balloon({ position, altitude, elevation, onClick, isSelected }: 
 
   // Calculate the difference between altitude and elevation
   const heightDifference = elevation !== undefined ? altitude - elevation : altitude;
+
+  // Compute balloon position based on coolify mode
+  const basePos = new THREE.Vector3(position[0], position[1], position[2]);
+  const adjustedPos = coolifyEnabled && elevation !== undefined
+    ? basePos.clone().normalize().multiplyScalar(1 + heightDifference * 0.05)
+    : basePos;
 
   let color: THREE.Color;
   
@@ -62,7 +69,7 @@ export function Balloon({ position, altitude, elevation, onClick, isSelected }: 
   }
 
   return (
-    <group position={position}>
+    <group position={adjustedPos}>
       <mesh
         ref={meshRef}
         onClick={handleClick}
