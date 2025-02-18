@@ -9,8 +9,8 @@ export default function InfoPanel({ className }: { className?: string }) {
         Interact with the globe to explore and click on balloons for more details.
       </p>
       <ul className="list-disc list-inside mb-4">
-        <li>Red balloons indicate that the balloon's altitude is too low</li>
-        <li>Orange balloons indicate that the balloon's altitude is too high</li>
+        <li>Red balloons indicate that the balloon's altitude is too low (below 7KM)</li>
+        <li>Orange balloons indicate that the balloon's altitude is too high (above 17KM)</li>
         <li>Green balloons indicate the ideal altitude range</li>
         <li>The globe slowly rotates to provide a global perspective</li>
       </ul>
