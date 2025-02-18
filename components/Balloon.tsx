@@ -47,23 +47,22 @@ export function Balloon({ position, altitude, elevation, onClick, isSelected }: 
 
   const handleClick = (event: ThreeEvent<MouseEvent>) => {
     event.stopPropagation();
-    
-    // Get balloon position and camera position
-    const balloonPos = new THREE.Vector3(...position);
-    const cameraPos = camera.position.clone();
-    
-    // Get direction from camera to balloon
-    const directionToCamera = balloonPos.clone().sub(cameraPos).normalize();
-    
-    // Calculate the angle between the balloon's position vector (from globe center) 
-    // and the direction to camera
-    const balloonNormal = balloonPos.clone().normalize();
-    const angle = balloonNormal.angleTo(directionToCamera);
-    
-    // If angle is less than 90 degrees (PI/2), the balloon is on the visible side
-    if (angle < Math.PI / 2) {
-      onClick();
+
+    if (event.face && meshRef.current) {
+      // Convert the face normal to world space
+      const normalMatrix = new THREE.Matrix3().getNormalMatrix(meshRef.current.matrixWorld);
+      const worldNormal = event.face.normal.clone().applyMatrix3(normalMatrix).normalize();
+      
+      // Get the direction from the intersection point to the camera
+      const cameraDirection = camera.position.clone().sub(event.point).normalize();
+      
+      // Only trigger onClick if the face is front-facing (i.e., visible to the camera)
+      if (worldNormal.dot(cameraDirection) <= 0) {
+        return; // Click came from the back side; ignore
+      }
     }
+
+    onClick();
   }
 
   return (
