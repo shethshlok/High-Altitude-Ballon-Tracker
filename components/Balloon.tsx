@@ -14,9 +14,18 @@ interface BalloonProps {
   onClick: () => void
   isSelected?: boolean
   coolifyEnabled?: boolean
+  status?: 'online' | 'offline'
 }
 
-export function Balloon({ position, altitude, elevation, onClick, isSelected, coolifyEnabled = false }: BalloonProps) {
+export function Balloon({ 
+  position, 
+  altitude, 
+  elevation, 
+  onClick, 
+  isSelected, 
+  coolifyEnabled = false,
+  status = 'online'
+}: BalloonProps) {
   const meshRef = useRef<Mesh>(null)
   const [hovered, setHovered] = useState(false)
   const { camera } = useThree()
@@ -29,15 +38,22 @@ export function Balloon({ position, altitude, elevation, onClick, isSelected, co
   // Calculate the difference between altitude and elevation
   const heightDifference = elevation !== undefined ? altitude - elevation : altitude;
 
+  // Handle potentially invalid positions by using default values
+  const safePosition: [number, number, number] = position.map(coord => 
+    isNaN(coord) ? 0 : coord
+  ) as [number, number, number]
+
   // Compute balloon position based on coolify mode
-  const basePos = new THREE.Vector3(position[0], position[1], position[2]);
+  const basePos = new THREE.Vector3(safePosition[0], safePosition[1], safePosition[2]);
   const adjustedPos = coolifyEnabled && elevation !== undefined
     ? basePos.clone().normalize().multiplyScalar(1 + heightDifference * 0.05)
     : basePos;
 
   let color: THREE.Color;
   
-  if (heightDifference < 7) {
+  if (status === 'offline') {
+    color = new THREE.Color(0.5, 0.5, 0.5) // Gray for offline balloons
+  } else if (heightDifference < 7) {
     // Too Low: use red
     color = new THREE.Color(1, 0, 0);
   } else if (heightDifference > 17) {
@@ -78,13 +94,18 @@ export function Balloon({ position, altitude, elevation, onClick, isSelected, co
         scale={hovered ? 0.03 : 0.02}
       >
         <sphereGeometry args={[1, 32, 32]} />
-        <meshStandardMaterial color={color} />
+        <meshStandardMaterial 
+          color={color} 
+          opacity={status === 'offline' ? 0.5 : 1}
+          transparent={status === 'offline'}
+        />
       </mesh>
       {isSelected && (
         <>
           <Html>
             <div className="bg-white/10 backdrop-blur-sm px-2 py-1 rounded text-white text-xs whitespace-nowrap">
               {altitude.toFixed(1)} km
+              {status === 'offline' && " (offline)"}
             </div>
           </Html>
           <mesh position={[0, 0, 0]} scale={0.04}>

@@ -17,15 +17,10 @@ function isValidCoordinate(coord: number): boolean {
   return typeof coord === 'number' && !isNaN(coord) && isFinite(coord);
 }
 
-function convertToCartesian(lon: number, lat: number, radius: number = 1.02): [number, number, number] {
-  // Return null position for invalid coordinates
-  if (!isValidCoordinate(lon) || !isValidCoordinate(lat)) {
-    return [0, 0, 0]; // Default position for offline balloons
-  }
-
-  // Convert to radians
-  const lonRad = (lon * Math.PI) / 180;
-  const latRad = (lat * Math.PI) / 180;
+export function convertToCartesian(lon: number, lat: number, radius: number = 1.02): [number, number, number] {
+  // Convert to radians, handle NaN by defaulting to 0
+  const lonRad = (isNaN(lon) ? 0 : lon * Math.PI) / 180;
+  const latRad = (isNaN(lat) ? 0 : lat * Math.PI) / 180;
   
   // Convert to Cartesian coordinates
   const x = radius * Math.cos(latRad) * Math.cos(lonRad);
@@ -121,18 +116,14 @@ export function useBalloonData() {
         }
         const data: [number, number, number][] = await response.json()
         
-        // Transform the data to match our expected format
-        const transformedData: Balloon[] = data.map(([lon, lat, alt]) => {
-          const isValid = isValidCoordinate(lon) && isValidCoordinate(lat) && isValidCoordinate(alt) && alt !== -99;
-          return {
-            position: convertToCartesian(lon, lat),
-            altitude: isValid ? alt : 0,
-            status: isValid ? 'online' : 'offline'
-          };
-        });
+        // Transform the data, accepting NaN values
+        const transformedData: Balloon[] = data.map(([lon, lat, alt]) => ({
+          position: convertToCartesian(lon, lat),
+          altitude: typeof alt === 'number' ? alt : 0,
+          status: 'online'
+        }));
         
         setBalloons(transformedData)
-        // Fetch elevation data after getting balloon data
         await fetchElevationData(transformedData)
       } catch (error) {
         console.error('Error fetching balloon data:', error)
