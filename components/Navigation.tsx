@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link";
-import { Globe, BarChart2, Zap, History } from "lucide-react";
+import { Globe, Info, Zap, History } from "lucide-react";
 import { useCoolifyState } from "@/hooks/useCoolifyState";
 
 interface NavItem {
@@ -20,12 +20,7 @@ export default function Navigation({ className, onTimelineToggle }: { className?
       icon: Globe, 
       label: "Globe View",
       onClick: () => onTimelineToggle && onTimelineToggle(false) // Disable timeline when clicking Globe
-    },
-    { 
-      href: "/graph", 
-      icon: BarChart2, 
-      label: "Altitude Graph" 
-    },
+    }
   ];
 
   return (
@@ -62,6 +57,7 @@ export default function Navigation({ className, onTimelineToggle }: { className?
             <Zap className={`w-6 h-6 ${coolifyEnabled ? 'text-blue-200' : 'text-white'}`} />
             <span className="sr-only">Toggle Coolify Mode</span>
           </button>
+
         </li>
       </ul>
     </nav>

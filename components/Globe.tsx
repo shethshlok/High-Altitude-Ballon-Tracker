@@ -82,11 +82,11 @@ export default function Globe({ isTimelineActive }: { isTimelineActive: boolean 
         </div>
       )}
 
-      {errors.length > 0 && (
+      {isTimelineActive && errors.length > 0 && (
         <div className="absolute top-4 left-1/2 transform -translate-x-1/2 bg-red-500/50 text-white px-4 py-2 rounded-md">
           {errors[0].hour === -1 ? 
-            'Error: Failed to load timeline data' :
-            `Data error from server for hour${errors.length > 1 ? 's' : ''}: ${errors.map(e => e.hour).join(', ')}`
+        'Error: Failed to load timeline data' :
+        `Data error from server for hour${errors.length > 1 ? 's' : ''}: ${errors.map(e => e.hour).join(', ')}`
           }
         </div>
       )}
