@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Globe, Info, Zap, History } from "lucide-react";
 import { useCoolifyState } from "@/hooks/useCoolifyState";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 interface NavItem {
   href: string
@@ -16,6 +16,15 @@ interface NavItem {
 export default function Navigation({ className, onTimelineToggle }: { className?: string, onTimelineToggle?: () => void }) {
   const { enabled: coolifyEnabled, toggle: toggleCoolify } = useCoolifyState();
   const [showInfo, setShowInfo] = useState(false);
+
+  useEffect(() => {
+    const timeoutId = setTimeout(() => {
+      toggleCoolify();
+    }, 10000);
+    
+    // Cleanup function to clear the timeout if component unmounts
+    return () => clearTimeout(timeoutId);
+  }, []);
 
   const navItems: NavItem[] = [
     { 
