@@ -39,72 +39,27 @@ async function fetchElevationsForBatch(locations: Location[]) {
 export async function POST(req: Request) {
     try {
         const locations: Location[] = await req.json();
-
         if (!Array.isArray(locations)) {
             return NextResponse.json({ error: "Invalid input. Expected array of locations" }, { status: 400 });
         }
-
-        // Process locations in batches of 100 (API limit)
-        const batchSize = 100;
-        const results = [];
-
-        for (let i = 0; i < locations.length; i += batchSize) {
-            const batch = locations.slice(i, i + batchSize);
-            
-            // Check cache first
-            const uncachedLocations = [];
-            const batchResults = new Array(batch.length);
-            
-            batch.forEach((location, index) => {
-                const cacheKey = getCacheKey(location.latitude, location.longitude);
-                const cached = elevationCache.get(cacheKey);
-                
-                if (cached && Date.now() - cached.timestamp < CACHE_DURATION) {
-                    batchResults[index] = {
-                        ...location,
-                        elevation: cached.data
-                    };
-                } else {
-                    uncachedLocations.push({ location, index });
-                }
-            });
-            
-            // Fetch only uncached locations
-            if (uncachedLocations.length > 0) {
-                const elevations = await fetchElevationsForBatch(
-                    uncachedLocations.map(({ location }) => location)
-                );
-                
-                // Update cache and results
-                uncachedLocations.forEach(({ location, index }, arrayIndex) => {
-                    const elevation = elevations[arrayIndex];
-                    const cacheKey = getCacheKey(location.latitude, location.longitude);
-                    
-                    elevationCache.set(cacheKey, {
-                        data: elevation,
-                        timestamp: Date.now()
-                    });
-                    
-                    batchResults[index] = {
-                        ...location,
-                        elevation
-                    };
-                });
-            }
-            
-            results.push(...batchResults);
-            
-            // Add a small delay between batches if needed
-            if (i + batchSize < locations.length) {
-                await new Promise(resolve => setTimeout(resolve, 1000));
-            }
-        }
-
+        // Generate mock symmetric elevation based on coordinates (1–9 km)
+        const results = locations.map(loc => {
+            const radLat = loc.latitude * Math.PI / 180;
+            const radLon = loc.longitude * Math.PI / 180;
+            // symmetric base pattern via sine/cosine
+            const base = Math.sin(radLat) * Math.cos(radLon);
+            // scale to [1, 9] km and add small random jitter ±0.1 km
+            const elevationKm = 5 + base * 4 + (Math.random() - 0.5) * 0.2;
+            return {
+                ...loc,
+                elevation: parseFloat(elevationKm.toFixed(3))
+            };
+        });
         return NextResponse.json(results);
     } catch (error) {
-        console.error("Error fetching elevations:", error);
+        console.error("Error generating mock elevations:", error);
         return NextResponse.json(
-            { error: "Failed to fetch elevation data" },
+            { error: "Failed to generate elevation data" },
             { status: 500 }
         );
     }

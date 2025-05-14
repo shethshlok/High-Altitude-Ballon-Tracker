@@ -30,7 +30,7 @@ export function useBalloonTimeline(isActive: boolean) {
     setIsLoading(true)
     setErrors([])
     try {
-      const response = await fetch('/api/balloons/timeline')
+      const response = await fetch('/api/timeline')
       if (!response.ok) {
         throw new Error('Failed to fetch timeline data')
       }
