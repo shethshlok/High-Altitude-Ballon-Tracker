@@ -8,7 +8,6 @@ import { Balloon } from "./Balloon"
 import { useBalloonData } from "@/hooks/useBalloonData"
 import { useBalloonTimeline } from "@/hooks/useBalloonTimeline"
 import { BalloonInfo } from "./BalloonInfo"
-import { useCoolifyState } from "@/hooks/useCoolifyState"
 
 interface EarthProps {
   children: ReactNode
@@ -36,7 +35,7 @@ const Earth = ({ children }: EarthProps) => {
   )
 }
 
-export default function Globe({ isTimelineActive }: { isTimelineActive: boolean }) {
+export default function Globe({ isTimelineActive, coolifyEnabled }: { isTimelineActive: boolean, coolifyEnabled: boolean }) {
   const { balloons: realtimeBalloons, isLoadingElevation } = useBalloonData()
   const { 
     balloons: timelineBalloons, 
@@ -48,7 +47,6 @@ export default function Globe({ isTimelineActive }: { isTimelineActive: boolean 
   } = useBalloonTimeline(isTimelineActive)
   
   const [selectedBalloon, setSelectedBalloon] = useState<any | null>(null)
-  const { enabled: coolifyEnabled } = useCoolifyState()
 
   const balloons = isTimelineActive ? timelineBalloons : realtimeBalloons
 
